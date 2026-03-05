@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Math Soccer Showdown</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: linear-gradient(green, darkgreen);
+  color: white;
+}
+
+#gameBox {
+  background: rgba(0,0,0,0.6);
+  padding: 20px;
+  width: 90%;
+  max-width: 500px;
+  margin: auto;
+  border-radius: 15px;
+}
+
+button {
+  padding: 12px 20px;
+  margin: 10px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+input {
+  padding: 8px;
+  font-size: 16px;
+  width: 80px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚽ Math Soccer Showdown</h1>
+
+<div id="gameBox">
+  <h2>Score</h2>
+  <p>You: <span id="playerScore">0</span> | Bot: <span id="botScore">0</span></p>
+
+  <button onclick="attempt('pass')">Pass</button>
+  <button onclick="attempt('shoot')">Shoot</button>
+  <button onclick="attempt('dribble')">Dribble</button>
+
+  <div id="questionBox"></div>
+</div>
+
+<script>
+let playerScore = 0;
+let botScore = 0;
+let correctAnswer = 0;
+let currentAction = "";
+
+function randomMath() {
+  let num1 = Math.floor(Math.random() * 10) + 1;
+  let num2 = Math.floor(Math.random() * 10) + 1;
+  let operator = ["+", "-", "*"][Math.floor(Math.random() * 3)];
+
+  if (operator === "+") correctAnswer = num1 + num2;
+  if (operator === "-") correctAnswer = num1 - num2;
+  if (operator === "*") correctAnswer = num1 * num2;
+
+  return num1 + " " + operator + " " + num2;
+}
+
+function attempt(action) {
+  currentAction = action;
+  let question = randomMath();
+
+  document.getElementById("questionBox").innerHTML =
+    "Solve to " + action.toUpperCase() + "!<br><br>" +
+    question + " = " +
+    "<input id='answerInput' type='number'>" +
+    "<button onclick='checkAnswer()'>Submit</button>";
+}
+
+function checkAnswer() {
+  let userAnswer = Number(document.getElementById("answerInput").value);
+
+  if (userAnswer === correctAnswer) {
+    if (currentAction === "shoot") {
+      alert("GOAL!!! ⚽");
+      playerScore++;
+    } else {
+      alert("Successful " + currentAction + "!");
+    }
+  } else {
+    if (currentAction === "shoot") {
+      alert("Saved by the goalkeeper!");
+    } else {
+      alert("Defender stole the ball!");
+    }
+
+    if (Math.random() > 0.6) {
+      alert("Bot scored!");
+      botScore++;
+    } else {
+      alert("Bot missed!");
+    }
+  }
+
+  document.getElementById("questionBox").innerHTML = "";
+  updateScore();
+  checkWinner();
+}
+
+function updateScore() {
+  document.getElementById("playerScore").textContent = playerScore;
+  document.getElementById("botScore").textContent = botScore;
+}
+
+function checkWinner() {
+  if (playerScore === 3) {
+    alert("YOU WIN!");
+    resetGame();
+  }
+  if (botScore === 3) {
+    alert("Bot Wins!");
+    resetGame();
+  }
+}
+
+function resetGame() {
+  playerScore = 0;
+  botScore = 0;
+  updateScore();
+}
+</script>
+
+</body>
+</html>
